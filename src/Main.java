@@ -207,7 +207,6 @@ public class Main {
     //================= End Of Choice 1 Methods =======================
 
     //================= Choice 2 =======================
-    //Sultan
     public static void generatePass(int length){
         while (length < 8){
             length = inputInt("Minimum Length Must be 8!\nEnter Password Length : ");
