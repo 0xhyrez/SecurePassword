@@ -46,7 +46,7 @@ public class Main {
     }
 
     //Get user password
-    //Note : No need for return here, StringBuilder is object acts like an array in referencing the address.
+    //Note : No need for return here, StringBuilder is an object and acts like an array in referencing the address.
     public static String getValidPassword(){
         // Check Spaces and one char entered at least
         while (true){
@@ -85,7 +85,7 @@ public class Main {
 
             // Exiting The loop if user chose the last choice which will be always |Exit|
             if (validChoice == menu.length){
-                System.out.println("Exiting... Goodbye!");
+                System.out.println("Terminating Program."); 
                 break;
             }
 
@@ -100,7 +100,7 @@ public class Main {
 
                 case 3 -> {
                     System.out.println("1- |Encrypt|\n2- |Decrypt|");
-                    int choice = checkUserChoice(inputInt("Choose option"), 2);
+                    int choice = checkUserChoice(inputInt("Choose an option |1 - 2|"), 2);
 
                     switch (choice){
                         case 1 -> {
@@ -168,6 +168,69 @@ public class Main {
         }
         return false;
     }
+    //============ Rule 6 ==============
+    public static boolean noPatternsOrRepeatingNumbers(){ 
+        long digitcount = password.toString().chars().filter(x -> Character.isDigit(x)).count();
+        if (digitcount < 3 && password.toString().chars().count() < 8)// The password must have 3 digits atleast to check for digit patterns
+        {
+            return false;
+        }
+        for (int i = 0 ; i < password.length() - 2 ; i++ )
+        {
+            char first = password.charAt(i);
+            char second = password.charAt(i + 1);
+            char third = password.charAt(i + 2);
+
+            int difference1 = second - first;
+            int difference2 = third - second;
+
+            if (isDigit(first) && isDigit(second) && isDigit(third))
+            {
+                
+                if (difference1 == difference2 && Math.abs(difference1) <= 1)
+                {
+                    return false;
+                }
+            }
+            
+        }
+        return true;
+
+    }
+    //=========== Rule 7 ==============
+    public static boolean noPatternsOrRepeatingCharacters(){
+        long charactercount = password.toString().chars().filter(x -> Character.isAlphabetic(x)).count(); 
+        if (charactercount < 3 && password.toString().chars().count() < 8)// The password must have 3 characters atleast to check for character patterns
+        {
+            return false;
+        }
+        
+        String[] keyboardRows = {
+                "qwertyuiop",
+                "asdfghjkl",
+                "zxcvbnm"
+        };
+        String pass = password.toString();
+        for (String pattern : keyboardRows) {
+            for (int i = 0; i <= pattern.length() - 3; i++) 
+            {
+                String sequence = pattern.substring(i, i + 3);
+
+                if (pass.toLowerCase().contains(sequence) || pass.toLowerCase().contains(new StringBuilder(sequence).reverse().toString().toLowerCase()))
+                {
+                  return false;
+                }
+            }
+        }
+        for (int i = 0; i < pass.length() - 2; i++) {
+            if (pass.charAt(i) == pass.charAt(i + 1) && pass.charAt(i) == pass.charAt(i + 2))
+            {
+                return false;
+            }
+        }
+        return true;
+
+    }
 
     public static int passScore(){
         boolean[] passwordRules = {
@@ -176,22 +239,29 @@ public class Main {
                 hasLower(),
                 hasDigit(),
                 hasSpecialChar(),
+                noPatternsOrRepeatingNumbers(),
+                noPatternsOrRepeatingCharacters()
         };
 
         int score = 0;
         for (boolean rule : passwordRules){
-            score += rule ? 1 : 0;
+            if (rule) score++; //Changed this here to make it easier to read, the ternary operator we had previously was unnecessary :>
         }
         return score;
     }
 
     public static String getPassStrength(int score){
-        if (score == 5)
-            return "Strong";
-        else if (score >= 3)
-            return "Medium";
-        else
-            return "Weak";
+        return switch (score)
+        {
+            case 1 -> "Extremely Weak\t[|      ]";
+            case 2 -> "Very Weak\t[||     ]";
+            case 3 -> "Weak\t[|||    ]";
+            case 4 -> "Medium\t[||||   ]";
+            case 5 -> "Good\t[|||||  ]";
+            case 6 -> "Strong\t[|||||| ]";
+            case 7 -> "Excellent\t[|||||||]";
+            default -> "";
+        };
     }
 
     public static void checkPassword(){
@@ -199,7 +269,7 @@ public class Main {
         password.append(getValidPassword());
         int score = passScore();
         dashes();
-        System.out.printf("Score : %d/5\n Strength %s\n", score, getPassStrength(score));
+        System.out.printf("Score : %d/7\n Strength Level : %s\n", score, getPassStrength(score));
         System.out.println(password.toString());
         dashes();
     }
@@ -225,9 +295,9 @@ public class Main {
 
                 password.append(randomChar);
             }
-            if (passScore() < 5)
-                System.out.println("Trying To Create Strong Password...");
-        }while (passScore() != 5);
+            if (passScore() < 7)
+                System.out.println("Trying to create a strong password...");
+        }while (passScore() != 7);
         dashes();
         System.out.printf("Your Password Is : \n%s\n", password.toString());
         dashes();
@@ -249,7 +319,7 @@ public class Main {
             char c = password.charAt(i);
             int cipheredASCII = c + key;
 
-            encryptedPassword.append((char) cipheredASCII);
+            encryptedPassword.append((char)cipheredASCII);
         }
         printEncryptedPassAndKey();
     }
@@ -278,7 +348,7 @@ public class Main {
             char c = encryptedPassword.charAt(i);
             int decryptedChar = c - key;
 
-            decryptedPassContainer.append((char) decryptedChar);
+            decryptedPassContainer.append((char)decryptedChar);
         }
         dashes();
         System.out.printf("Your Decrypted Password Is : %s\n", decryptedPassContainer.toString());
@@ -288,7 +358,45 @@ public class Main {
 
     //=================  Choice 4 Methods =======================
     public static void bruteForce(){
+        String pass = inputString("Enter your password : ");
+        dashes();
+        String encPass = inputString("Enter the encrypted version of your password : ");
+        dashes();
+        
+        System.out.print("Looking for the Encryption Key...");
 
+        StringBuilder decryptedPassContainer = new StringBuilder();
+
+        int key = -1;
+        long startTime = System.nanoTime();
+        for (int i = 0 ; i <= 9 ; i++)
+        {
+            System.out.printf("Itiration (%d / 9 )...\n" , i);
+            decryptedPassContainer.setLength(0);
+            for (int j = 0 ; j < encPass.length() ; j++)
+            {
+                char c = encPass.charAt(j);
+                int decChar = c - i;
+                decryptedPassContainer.append((char)decChar);
+            }
+            if (decryptedPassContainer.toString().equals(pass))
+            {
+                key = i;
+                break;
+            }
+        }
+        if (key != -1)
+        {
+            long endTime = System.nanoTime();
+            long elapsedTime = endTime - startTime;
+            double elapsedMs = elapsedTime / 1000000;
+            System.out.println("Decryption time : " + elapsedMs + "ms");
+            System.out.println("Found Decryption key for password :" + encPass + "\nOriginal Password : " + pass + "\nDecryption Key : " + key);
+        }
+        else
+        {
+            System.out.println("Failed to Decrypt the password, the decryption key either doesn't exist or is out of bounds.");
+        }
     }
     //================= End Of Secure Password Utility Methods =======================
 
