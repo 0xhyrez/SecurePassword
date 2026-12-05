@@ -1,6 +1,5 @@
 import java.security.*;
 import java.util.Scanner;
-
 import static java.lang.Character.*;
 public class Main {
     static Scanner input = new Scanner(System.in);
@@ -8,7 +7,6 @@ public class Main {
 
     static StringBuilder password = new StringBuilder();
     static StringBuilder encryptedPassword = new StringBuilder();
-
 
     static String[] menu = {
             "1- |Check Password Strength&Score|",
@@ -19,9 +17,68 @@ public class Main {
     };
 
     public static void main(String[] args) {
-//        int x = rand.nextInt(input.nextInt());
-//        System.out.println(x);
+        securePassword();
+    }
 
+    //============ print message and returns user input =============
+    public static String inputString(String msg){
+        System.out.println(msg);
+        return input.nextLine();
+    }
+
+    public static int inputInt(String msg){
+        System.out.println(msg);
+        return Integer.parseInt(input.nextLine());
+    }
+
+    public static float inputFloat(String msg){
+        System.out.println(msg);
+        return Float.parseFloat(input.nextLine());
+    }
+
+    public static double inputDouble(String msg){
+        System.out.println(msg);
+        return Double.parseDouble(input.nextLine());
+    }
+
+    public static void dashes(){
+        System.out.println("===============================");
+    }
+
+    //Get user password
+    //Note : No need for return here, StringBuilder is object acts like an array in referencing the address.
+    public static String getValidPassword(){
+        // Check Spaces and one char entered at least
+        while (true){
+            boolean hasSpace = false;
+            String userInput = inputString("Enter Password : ");
+
+            for (int i = 0; i < userInput.length(); i++){
+                char c = userInput.charAt(i);
+
+                if(isSpaceChar(c)) {
+                    System.out.println("Spaces Are Not Allowed!");
+                    hasSpace = true;
+                    break;
+                }
+            }
+            if (!hasSpace && !userInput.isEmpty())
+                return userInput;
+        }
+    }
+
+    // Loops till user types a valid choice from the program menu
+    public static int checkUserChoice(int choice, int maxChoice){
+        boolean b = choice <= maxChoice && choice >= 1;
+        while (!b){
+            choice = inputInt("Please Enter A Valid Choice (1 - " + maxChoice + "):");
+            b = choice <= maxChoice && choice >= 1;
+        }
+        return choice;
+    }
+
+    //==================== Secure Password Program Utility =============================
+    public static void securePassword(){
         do {
             // Takes and checks user choice
             int validChoice = checkUserChoice(inputInt(String.join("\n", menu) + "\nChoose Option |1 - 5|"), 5);
@@ -35,10 +92,12 @@ public class Main {
             switch (validChoice){
                 // Choice 1 Calculates User password Score And Strength
                 case 1 -> checkPassword();
+
                 case 2 -> {
                     //Generate Password Using Secure Random Defined As rand
                     generatePass(inputInt("Enter Password Length : "));
                 }
+
                 case 3 -> {
                     System.out.println("1- |Encrypt|\n2- |Decrypt|");
                     int choice = checkUserChoice(inputInt("Choose option"), 2);
@@ -46,7 +105,8 @@ public class Main {
                     switch (choice){
                         case 1 -> {
                             // Encrypt  take user password first encrypt it  return it with  a key
-                            getValidPassword();
+                            password.setLength(0);
+                            password.append(getValidPassword());
                             printPassword();
                             encryptPass();
                         }
@@ -57,74 +117,12 @@ public class Main {
                     }
                 }
 
-                case 4 -> {
-                    //Decrypt Without Key
-                }
+                //Decrypt without key
+                case 4 -> bruteForce();
             }
         }while (true);
     }
-
-    //============ print message and returns user input =============
-    public static String inputString(String msg){
-        System.out.println(msg);
-        return input.nextLine();
-    }
-    public static int inputInt(String msg){
-        System.out.println(msg);
-        return Integer.parseInt(input.nextLine());
-    }
-    public static float inputFloat(String msg){
-        System.out.println(msg);
-        return Float.parseFloat(input.nextLine());
-    }
-    public static double inputDouble(String msg){
-        System.out.println(msg);
-        return Double.parseDouble(input.nextLine());
-    }
-
-    // formating
-    public static void dashes(){
-        System.out.println("===============================");
-    }
-
-    //Get user password
-    //Note : No need for return here, StringBuilder is object acts like an array in referencing the address.
-    public static void getValidPassword(){
-
-        // Check Spaces and one char entered at least
-        while (true){
-            boolean hasSpace = false;
-
-            password.setLength(0);
-            password.append(inputString("Enter You'r Password : "));
-
-            for (int i = 0; i < password.length(); i++){
-                char c = password.charAt(i);
-
-                if(isSpaceChar(c)) {
-                    System.out.println("Spaces Are Not Allowed!");
-                    hasSpace = true;
-                    break;
-                }
-            }
-            if (!hasSpace && !password.isEmpty())
-                break;
-
-        }
-    }
-
-    // Loops till user types a valid choice from the program menu
-    public static int checkUserChoice(int choice, int maxChoice){
-//        int options = menu.length;
-        boolean b = choice <= maxChoice && choice >= 1;
-        while (!b){
-            choice = inputInt("Please Enter A Valid Choice (1 - " + maxChoice + "):");
-            b = choice <= maxChoice && choice >= 1;
-        }
-        return choice;
-    }
-
-    //================= Choice 1 in menu =======================
+    //================= Choice 1 Methods =======================
 
     //============== Rule 1 =============
     public static boolean minLength(){
@@ -197,7 +195,8 @@ public class Main {
     }
 
     public static void checkPassword(){
-        getValidPassword();
+        password.setLength(0);
+        password.append(getValidPassword());
         int score = passScore();
         dashes();
         System.out.printf("Score : %d/5\n Strength %s\n", score, getPassStrength(score));
@@ -238,7 +237,7 @@ public class Main {
 
     //=================  Choice 3 Methods =======================
     public static void generateKey(){
-        key = rand.nextInt(1, 16);
+        key = rand.nextInt(1, 9);
     }
 
     static int key;
@@ -287,5 +286,10 @@ public class Main {
     }
     //================= End Of Choice 3 Methods =======================
 
+    //=================  Choice 4 Methods =======================
+    public static void bruteForce(){
+
+    }
+    //================= End Of Secure Password Utility Methods =======================
 
 }
