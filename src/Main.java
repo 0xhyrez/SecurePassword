@@ -199,7 +199,7 @@ public class Main {
     }
     //=========== Rule 7 ==============
     public static boolean noPatternsOrRepeatingCharacters(){
-        long charactercount = password.toString().chars().filter(x -> Character.isAlphabetic(x)).count(); 
+        long charactercount = password.toString().chars().filter(x -> Character.isAlphabetic(x)).count();
         if (charactercount < 3 && password.toString().chars().count() < 8)// The password must have 3 characters atleast to check for character patterns
         {
             return false;
@@ -358,45 +358,34 @@ public class Main {
 
     //=================  Choice 4 Methods =======================
     public static void bruteForce(){
-        String pass = inputString("Enter your password : ");
+        encryptedPassword.setLength(0);
+        encryptedPassword.append(getValidPassword());
         dashes();
-        String encPass = inputString("Enter the encrypted version of your password : ");
-        dashes();
-        
-        System.out.print("Looking for the Encryption Key...");
 
-        StringBuilder decryptedPassContainer = new StringBuilder();
-
-        int key = -1;
+        System.out.println("Starting Brute-Force Attack...\n");
         long startTime = System.nanoTime();
-        for (int i = 0 ; i <= 9 ; i++)
-        {
-            System.out.printf("Itiration (%d / 9 )...\n" , i);
-            decryptedPassContainer.setLength(0);
-            for (int j = 0 ; j < encPass.length() ; j++)
-            {
-                char c = encPass.charAt(j);
+
+        for (int i = 1; i <= 8; i++) {
+            password.setLength(0);
+
+            for (int j = 0; j < encryptedPassword.length(); j++) {
+                char c = encryptedPassword.charAt(j);
                 int decChar = c - i;
-                decryptedPassContainer.append((char)decChar);
+                password.append((char) decChar);
             }
-            if (decryptedPassContainer.toString().equals(pass))
-            {
-                key = i;
-                break;
-            }
+
+            int score = passScore();
+            String tag = (score >= 6) ? "  <-- [Likely Original!]" : "";
+
+            System.out.printf("Iteration (%d/8) | Key %d --> %s%s\n", i, i, password.toString(), tag);
         }
-        if (key != -1)
-        {
-            long endTime = System.nanoTime();
-            long elapsedTime = endTime - startTime;
-            double elapsedMs = elapsedTime / 1000000;
-            System.out.println("Decryption time : " + elapsedMs + "ms");
-            System.out.println("Found Decryption key for password :" + encPass + "\nOriginal Password : " + pass + "\nDecryption Key : " + key);
-        }
-        else
-        {
-            System.out.println("Failed to Decrypt the password, the decryption key either doesn't exist or is out of bounds.");
-        }
+
+        long endTime = System.nanoTime();
+        double elapsedMs = (endTime - startTime) / 1000000.0; // For accuracy
+
+        dashes();
+        System.out.printf("Brute-Force Completed in : %.4f ms\n", elapsedMs);
+        dashes();
     }
     //================= End Of Secure Password Utility Methods =======================
 
